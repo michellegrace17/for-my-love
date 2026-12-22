@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Floristdina 🌷</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,600&family=Dancing+Script:wght@600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--a:#fde4ea;--b:#e9dcf7;--card:#fffc;--ink:#48203a;--acc:#b8336a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--a:#2a1024;--b:#171334;--card:#3b2038dd;--ink:#ffe8f1;--acc:#e35d93}}
+*{box-sizing:border-box;margin:0}
+body{font:500 1rem/1.5 Quicksand,sans-serif;color:var(--ink);background:linear-gradient(165deg,var(--a),var(--b)) fixed;min-height:100vh;text-align:center;padding:28px 14px 60px;overflow-x:hidden}
+h1{font:italic 600 2.1rem/1.2 Fraunces,serif;margin:10px 0 14px}
+section{display:none;max-width:540px;margin:auto}
+section.on{display:block;animation:in 1s ease}
+@keyframes in{from{opacity:0;transform:translateY(28px)}}
+.card{background:var(--card);border-radius:28px;padding:20px;margin:16px 0;box-shadow:0 16px 44px #b8336a22;animation:in 1s}
+button{font:700 1rem Quicksand,sans-serif;border:0;border-radius:99px;padding:13px 30px;margin:6px;background:var(--acc);color:#fff;cursor:pointer;transition:transform .3s,opacity .3s}
+button:active{transform:scale(.93)}button:disabled{opacity:.4}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px}
+#grid button{background:var(--card);color:var(--ink);border-radius:22px;padding:6px;margin:0;font-size:.74rem;line-height:1.2}
+#grid svg{width:100%;height:76px}
+.bar{position:sticky;top:8px;z-index:2;background:var(--card);backdrop-filter:blur(12px);border-radius:24px;padding:10px;margin-bottom:14px}
+#picked button{background:none;padding:0;margin:0;width:58px;height:58px}#picked svg{width:100%;height:100%}
+.sw{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.sw button{width:38px;height:38px;padding:0;margin:0;border:2px solid #fff;box-shadow:0 2px 8px #0003}
+.sw button.sel{outline:3px solid var(--acc);transform:scale(1.18)}
+.bq svg{width:100%;max-height:460px;filter:drop-shadow(0 14px 18px #0003)}
+#env{font-size:84px;background:none;padding:0;animation:drop 1.8s cubic-bezier(.3,1.35,.5,1) both}
+#hint{font:700 .85rem Quicksand,sans-serif;margin-top:2px;animation:bnc 1.2s infinite}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes drop{from{transform:translateY(-100vh) rotate(-60deg)}}
+#letter p{font:600 1.5rem/1.7 'Dancing Script',cursive}
+#no.fly{transition:transform 1s cubic-bezier(.5,-.6,1,1),opacity 1s;transform:translate(110vw,-60vh) rotate(900deg);opacity:0}
+i{position:fixed;top:-30px;width:13px;height:17px;background:#f49ab8;border-radius:80% 0;opacity:.6;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(80px,115vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){i{display:none}#hint{animation:none}}
+</style></head><body>
+
+<section class="on">
+<h1>Selamat datang di Floristdina</h1>
+<div class="card">
+<div style="font-size:72px">🌷</div>
+<p id="msg">Izinkan akses lokasi dulu ya, baru bisa lanjut.</p>
+<button id="go">Lanjut</button>
+</div></section>
+
+<section>
+<h1>Rangkai bucket bungamu</h1>
+<div class="bar"><p>Pilih 3 sampai 5 tangkai. Boleh 1 jenis kembar (2 tangkai), sisanya beda.</p><p id="warn" style="color:var(--acc)"></p><div id="picked"></div><button id="n2" disabled>Pilih warna bucket</button></div>
+<div id="grid"></div>
+</section>
+
+<section>
+<h1>Pilih warna bucket dan pita</h1>
+<div class="bq" id="bq"></div>
+<div class="card"><p>Bucket: <b id="cn"></b></p><div class="sw" id="wraps"></div></div>
+<div class="card"><p>Pita: <b id="pn"></b></p><div class="sw" id="ribs"></div></div>
+<button id="done">Selesai dirangkai ✨</button>
+</section>
+
+<section>
+<h1>Ini bucket buatanmu</h1>
+<div class="bq" id="bq2"></div>
+<button id="env" hidden aria-label="Buka surat">💌</button>
+<div id="hint" hidden>👆 ketuk suratnya</div>
+<div class="card" id="letter" hidden><b>From Michelle, to Kak Pratama</b>
+<p>hi my love, cintaku, duniaku, kekasihku, pujaan hatiku, sayangku<br>bagus ya bunga yang kamu rangkai? semoga bunga ini bisa kamu dapetin ya, coming soon hahaha, i love you</p></div>
+<div class="card" id="ask" hidden><h1>Bunganya bagus ga?</h1><button id="yes">Iya 🥰</button><button id="no">Ngak</button></div>
+</section>
+
+<script>
+const F='Anggrek,o,#c56bd6,#ffd23f;Anthurium,a,#d6243c,#ffe08a;Anyelir,m,#f0628a,#d8456f;Aster,d,#8e7cc3,#ffca28,24;Baby’s Breath,c,#ffffff,#f4e3a0;Bunga Matahari,d,#ffc107,#4e2a0e,20;Calla Lily,k,#fffaf0,#f4c430;Dahlia,m,#c2185b,#ff7043;Daisy,d,#ffffff,#ffc400,15;Eustoma,r,#b39ddb,#7e57c2;Gerbera,d,#ff6f3c,#5d2e0c,22;Gladiol,g,#ff5c7a,#ffd166,5;Hortensia,c,#7ea8f0,#d5e4ff;Krisan,d,#f5b700,#e09000,32;Lavender,s,#9575cd,#6a4fa3;Lily,l,#ff9ebc,#a8451b;Marigold,m,#ff9800,#e65100;Mawar Merah,r,#d00032,#76001c;Mawar Pink,r,#f48fb1,#c2577a;Mawar Putih,r,#fdf6ee,#cdb99f;Melati,w,#ffffff,#f5d94a,7;Pikok,j,#cdb4f0,#ffca28;Sedap Malam,g,#fffdf0,#cfe09a,9;Statice,c,#7c4dbd,#ffffff;Tulip,t,#e63964,#a81843'.split(';').map(s=>s.split(','));
+
+const R=(n,el,o=0)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n+o})">${el}</g>`).join('');
+const D=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="#0002"/>`;
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#0003"/>`;
+const L=(d,c,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const W='M0 0C-24-12-22-43 1-41C22-37 16-14 0 0';
+let gid=0;
+const lighten=(h,p)=>{h=h.replace('#','');const n=parseInt(h,16);let r=(n>>16)&255,g=(n>>8)&255,bl=n&255;r+=(255-r)*p;g+=(255-g)*p;bl+=(255-bl)*p;return`rgb(${r|0},${g|0},${bl|0})`};
+const headG=f=>{const id='fg'+(gid++),d=`<defs><radialGradient id="${id}" cx="32%" cy="26%" r="78%"><stop offset="0%" stop-color="${lighten(f[2],.6)}"/><stop offset="100%" stop-color="${f[2]}"/></radialGradient></defs>`;return d+head([f[0],f[1],`url(#${id})`,f[3],f[4]])};
+
+function head([,t,a,b,n=6]){n=+n;switch(t){
+case'g':return L('M0 46V-36','#4f7d45',3)+E(0,-40,4,9,a)+Array.from({length:n},(_,i)=>`<g transform="translate(${(i%2?1:-1)*(3+36/n)} ${-28+i*66/n}) scale(${2.1/n})">${R(6,P('M0 0Q-20-22 0-45Q20-22 0 0',a))+D(0,0,9,b)}</g>`).join('');
+case'j':return Array.from({length:13},(_,i)=>{const r=10*Math.sqrt(i),q=i*2.4;return`<g transform="translate(${r*Math.cos(q)} ${r*Math.sin(q)})">${R(10,E(0,-5.5,1.6,4.5,a))+D(0,0,2.6,b)}</g>`}).join('');
+case'd':return R(n,E(0,-25,Math.min(8,80/n),19,a))+R(n,E(0,-18,Math.min(6,65/n),13,a),180/n)+D(0,0,11,b)+R(9,D(0,-6,1.6,'#0004'));
+case'r':return D(0,0,34,a)+R(5,P('M-25-19Q0-52 25-19Q0-32-25-19',a))+R(5,P('M-19-11Q0-38 19-11Q0-23-19-11',a),36)+L('M-17 4C-16-20 19-20 17 3S-10 21-11 3S9-10 8 3S-3 8-2 1',b,2.5);
+case'm':return[33,24,16,8].map((r,i)=>R(13-i,D(0,-r,r*.3+2.5,i%2?b:a),i*14)+D(0,0,r,i%2?b:a)).join('');
+case't':return P('M-28-22Q-36 30 0 33Q36 30 28-22Q14-10 0-40Q-14-10-28-22',a)+P('M0-34Q-25 2 0 33Q25 2 0-34',a)+L('M0-20V20',b);
+case'l':return R(6,P('M0 0Q-18-22 0-45Q18-22 0 0',a))+R(6,L('M0-4V-22',b,1.3)+D(0,-23,2.8,b),30);
+case'x':return R(10,P('M0 0Q-14-24 0-45Q14-24 0 0',a))+R(8,P('M0 0Q-11-18 0-31Q11-18 0 0',a),22)+D(0,0,9,b);
+case'o':return R(3,E(0,-24,11,21,a))+E(-23,-5,19,15,a)+E(23,-5,19,15,a)+P('M-9 3Q-28 36 0 27Q28 36 9 3Z','#8e2477')+D(0,2,7,'#fff')+D(0,4,3,b);
+case'a':return P('M0-20C32-50 60 4 0 43C-60 4-32-50 0-20',a)+L('M0-10Q5-28 18-36',b,8);
+case'k':return P('M-4 42C-24 8-38-30-6-31C4-48 20-44 27-40C19-33 42-12 5 42Z',a)+L('M3 15Q-3-5 4-25',b,7);
+case'p':return R(20,L('M0 0V-35',b,1)+D(0,-37,4,a))+R(12,L('M0 0V-22',b,1)+D(0,-24,4,a),9)+D(0,0,7,b);
+case'c':return Array.from({length:24},(_,i)=>{const r=8*Math.sqrt(i),q=i*2.4;return`<g transform="translate(${r*Math.cos(q)} ${r*Math.sin(q)})">${R(4,E(0,-4,3.2,4,a))+D(0,0,1.8,b)}</g>`}).join('');
+case's':return L('M0 46V-42','#4f7d45',3)+Array.from({length:17},(_,i)=>E((i%2?1:-1)*(3+i*.6),-40+i*4.6,5+i*.15,4.5,i%3?a:b)).join('');
+case'b':return L('M-4 46Q-10-42 28-30','#4f7d45',3)+[[24,-28],[4,-30],[-14,-12],[8,0]].map(([x,y])=>`<g transform="translate(${x} ${y})">${P('M-12 18Q-10-4 0-3T12 18L6 14L0 20L-6 14Z',a)}</g>`).join('');
+case'w':return R(n,P(W,a))+D(0,0,7,b);
+case'q':return R(5,P('M0 0C-25-16-21-42-8-41L0-33L8-41C21-42 25-16 0 0',a))+R(5,L('M0 0V-15',b,1.2)+D(0,-16,2.2,b),36);
+case'u':return R(5,E(0,-20,19,21,a))+D(0,0,10,b)+R(11,D(0,-14,2.2,b));
+case'h':return R(5,P(W,a))+D(0,0,9,'#7a0018')+L('M0 0L22-32',b,4)+D(22,-33,5,b);
+case'n':return R(6,P('M0 0Q-20-24 0-42Q20-24 0 0',a))+D(0,0,15,b)+D(0,0,9,'#ffc107');
+}}
+
+const $=id=>document.getElementById(id),S=document.querySelectorAll('section');
+const show=n=>{S.forEach((s,i)=>s.classList.toggle('on',i==n));scrollTo(0,0)};
+const pick=[];let cw=['Baby Pink','#ffd1dc'],cr=['Merah','#d7263d'],loc,ac;
+const icon=f=>`<svg viewBox="-50 -50 100 100">${headG(f)}</svg>`;
+
+function bouquet(){
+const pos={3:[[-60,-55],[0,-100],[60,-55]],4:[[-68,-48],[-32,-102],[34,-102],[68,-48]],5:[[-70,-42],[-48,-100],[0,-122],[48,-100],[70,-42]]}[pick.length];
+const stems=pos.map(([x,y])=>L(`M0 98Q${x/4} 30 ${x} ${y}`,'#4f7d45',5)).join('');
+const leaves=[-70,-45,-20,20,45,70].map(r=>`<g transform="translate(0 40) rotate(${r})">${P('M0 0Q-24-60 0-120Q24-60 0 0','#6e9c5c')}</g>`).join('');
+const wg='wg'+(gid++),rg='rg'+(gid++);
+const defs=`<defs><linearGradient id="${wg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lighten(cw[1],.4)}"/><stop offset="100%" stop-color="${cw[1]}"/></linearGradient><linearGradient id="${rg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${lighten(cr[1],.5)}"/><stop offset="55%" stop-color="${cr[1]}"/><stop offset="100%" stop-color="${lighten(cr[1],.1)}"/></linearGradient></defs>`;
+const WW=`url(#${wg})`,RB=`url(#${rg})`;
+return`<svg viewBox="-135 -175 270 365">${defs}${P('M-122-55L-82-98L-45-65L0-105L45-65L82-98L122-55L24 120H-24Z',WW)}<path d="M-122-55L-82-98L-45-65L0-105L45-65L82-98L122-55L24 120H-24Z" fill="#fff4"/>${leaves+stems}
+${pick.map((i,k)=>`<g transform="translate(${pos[k]}) scale(1.02)">${headG(F[i])}</g>`).join('')}
+${P('M-22 98L-48 180Q0 164 48 180L22 98Z',WW)}${P('M-116-40Q-40 14 24 30L26 118H-22Z',WW)}${P('M116-40Q40 14-24 30L-26 118H22Z',WW)}
+${P('M-6 104L-42 165L-25 160L-17 174L6 108Z',RB)}${P('M6 104L42 165L25 160L17 174L-6 108Z',RB)}${P('M0 102C-70 62-70 138 0 108C70 138 70 62 0 102',RB)}${E(0,105,11,10,RB)}</svg>`}
+
+function draw(){$('picked').innerHTML=pick.map((i,k)=>`<button data-k="${k}" aria-label="Hapus ${F[i][0]}">${icon(F[i])}</button>`).join('')+(pick.length?`<p><small>${pick.length}/5, ketuk untuk hapus</small></p>`:'');$('n2').disabled=pick.length<3}
+F.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=icon(f)+f[0];b.onclick=()=>{const w=pick.length>=5?'Maksimal 5 tangkai ya':pick.includes(i)&&new Set(pick).size<pick.length?'Cuma boleh 1 jenis yang kembar (2 tangkai), sisanya harus beda':'';$('warn').textContent=w;if(!w){pick.push(i);draw()}};$('grid').append(b)});
+$('picked').onclick=e=>{const b=e.target.closest('button');if(b){pick.splice(b.dataset.k,1);$('warn').textContent='';draw()}};
+
+const paint=()=>{$('bq').innerHTML=bouquet();$('cn').textContent=cw[0];$('pn').textContent=cr[0]};
+'Merah:#d7263d,Marun:#7b1e3a,Pink:#f78fb3,Baby Pink:#ffd1dc,Fuchsia:#e0218a,Rose Gold:#c98f84,Peach:#ffb997,Coral:#ff6f61,Oranye:#ff8c1a,Mustard:#d9a404,Kuning:#ffd93d,Gold:#d4af37,Cream:#f3e3c3,Putih:#fdfdfb,Mint:#b5ead7,Sage:#9caf88,Hijau:#2e8b57,Emerald:#046a52,Tosca:#1abc9c,Baby Blue:#bde0fe,Biru:#2f6fed,Navy:#1d2d5c,Lilac:#c8a2c8,Lavender:#b9a6e8,Ungu:#7b3fb5,Cokelat:#8b5e3c,Kraft:#c8a27a,Abu-abu:#a7a9ac,Silver:#cfd4da,Hitam:#1c1c1e'.split(',').forEach(s=>{const c=s.split(':');[['wraps',0],['ribs',1]].forEach(([id,r])=>{const b=document.createElement('button');b.style.background=c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);b.onclick=()=>{r?cr=c:cw=c;[...$(id).children].forEach(x=>x.classList.toggle('sel',x==b));paint()};$(id).append(b)})});
+
+// Lagu: pakai lagu.mp3 kalau ada, kalau tidak pakai melodi buatan sendiri
+function music(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+const au=new Audio('lagu.mp3');au.loop=true;
+au.play().catch(()=>{const ch=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];let i=0;
+setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=ch[(i>>3)%4][[0,1,2,3,2,3,1,2][i%8]]*2;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.11,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7);i++},390)})}
+
+async function address(lat,lon){
+try{const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=id&lat=${lat}&lon=${lon}`)).json();if(j.display_name)return j.display_name}catch(e){}
+const p=(await(await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`)).json()).features[0].properties;
+return[p.name,[p.street,p.housenumber].filter(Boolean).join(' No. '),p.district,p.city,p.county,p.state,p.postcode,p.country].filter(Boolean).join(', ')}
+
+$('go').onclick=()=>{music();const go=$('go'),msg=$('msg');
+const fail=t=>{msg.textContent=t;go.disabled=false;go.textContent='Coba lagi'};
+go.disabled=true;msg.textContent='Sebentar ya…';
+if(!navigator.geolocation)return fail('Browser ini belum mendukung lokasi. Buka link-nya di Chrome atau Safari ya.');
+navigator.geolocation.getCurrentPosition(async({coords:c})=>{
+if(c.accuracy>200)return fail('Lokasinya belum akurat. Nyalakan GPS dan “Lokasi Akurat”, lalu coba lagi.');
+try{const a=await address(c.latitude,c.longitude);if(!a)throw 0;
+loc={a,m:`https://maps.google.com/?q=${c.latitude},${c.longitude}`};
+msg.textContent='Yeay, makasih ya 🌸';go.hidden=true;setTimeout(()=>show(1),1200)}
+catch(e){fail('Belum berhasil. Cek internet, lalu coba lagi.')}
+},e=>fail(e.code==1?'Lokasi masih diblokir. Buka pengaturan situs (ikon di samping alamat web) → Lokasi → Izinkan, muat ulang halaman, lalu coba lagi.':'Lokasi belum kedeteksi. Nyalakan GPS, lalu coba lagi.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+
+$('n2').onclick=()=>{paint();show(2)};
+$('done').onclick=()=>{$('bq2').innerHTML=bouquet();show(3);setTimeout(()=>{$('env').hidden=false;$('hint').hidden=false},1800)};
+const to=el=>el.scrollIntoView({behavior:'smooth',block:'center'});
+$('env').onclick=()=>{$('env').hidden=true;$('hint').hidden=true;$('letter').hidden=false;to($('letter'));setTimeout(()=>$('ask').hidden=false,4500)};
+setInterval(()=>{const e=$('env');if(!e.hidden&&!e.dataset.s){e.dataset.s=1;to(e)}},500);
+$('no').onclick=()=>{$('no').classList.add('fly');setTimeout(()=>$('no').remove(),1000)};
+$('yes').onclick=()=>{const n={};pick.forEach(i=>n[F[i][0]]=(n[F[i][0]]||0)+1);
+const list=Object.entries(n).map(([k,v])=>v>1?`${k} (${v} tangkai)`:k).join(', ');
+location.href='https://wa.me/6287776140322?text='+encodeURIComponent(`aku suka banget bunga ${list} terus bucketnya cantik warna ${cw[0]} (pitanya ${cr[0]}) aku harap aku dapetin bunga ini nanti di ${loc.a}\n📍 ${loc.m}\nmakasih ya sayangku, i love you`)};
+
+for(let k=0;k<16;k++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}vw;animation-duration:${8+Math.random()*8}s;animation-delay:-${Math.random()*14}s`;document.body.append(p)}
+</script></body></html>
